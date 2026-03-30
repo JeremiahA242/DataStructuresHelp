@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Bot — Data Structures</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e1a;--bg2:#0f1525;--panel:#1a2238;--panel2:#1f2a42;
+    --border:#2a3a5c;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;
+    --accent4:#f59e0b;--danger:#ef4444;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+    --glow:0 0 20px rgba(0,212,255,0.15);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow:hidden;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;}
+  #topnav{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--bg2);border-bottom:1px solid var(--border);z-index:100;flex-shrink:0;}
+  .logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--accent);display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .nav-tabs{display:flex;gap:4px;flex:1;overflow-x:auto;}
+  .nav-tab{padding:6px 16px;border-radius:6px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:600;font-size:0.78rem;color:var(--text2);background:transparent;border:none;transition:all .2s;white-space:nowrap;}
+  .nav-tab:hover{color:var(--text);background:var(--panel);}
+  .nav-tab.active{color:var(--accent);background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent);}
+  .progress-badge{margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .xp-bar-wrap{width:100px;height:8px;background:var(--panel);border-radius:4px;overflow:hidden;}
+  .xp-bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:4px;transition:width .5s;}
+  .xp-label{font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--text2);}
+  .chapter-badge{padding:4px 10px;border-radius:20px;font-family:'Space Mono',monospace;font-size:0.68rem;background:var(--panel);color:var(--accent);border:1px solid var(--border);}
+  #main{display:flex;flex:1;overflow:hidden;}
+  #sidebar{width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+  .sidebar-header{padding:16px;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:0.8rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;}
+  .chapter-list{flex:1;overflow-y:auto;padding:8px;}
+  .chapter-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px;transition:all .2s;}
+  .chapter-item:hover{background:var(--panel);}
+  .chapter-item.active{background:var(--panel);border-left:3px solid var(--accent);}
+  .chapter-item.locked{opacity:0.4;cursor:not-allowed;}
+  .chapter-item.completed{border-left:3px solid var(--accent3);}
+  .ch-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .ch-icon.locked-icon{background:var(--panel2);color:var(--text3);}
+  .ch-icon.active-icon{background:rgba(0,212,255,0.15);color:var(--accent);}
+  .ch-icon.done-icon{background:rgba(16,185,129,0.15);color:var(--accent3);}
+  .ch-info{flex:1;min-width:0;}
+  .ch-name{font-family:'Syne',sans-serif;font-weight:600;font-size:0.78rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ch-sub{font-size:0.68rem;color:var(--text3);}
+  .ch-score{font-family:'Space Mono',monospace;font-size:0.65rem;padding:2px 6px;border-radius:4px;}
+  .ch-score.pass{background:rgba(16,185,129,0.15);color:var(--accent3);}
+  .ch-score.fail{background:rgba(239,68,68,0.15);color:var(--danger);}
+  .sidebar-footer{padding:12px;border-top:1px solid var(--border);}
+  .overall-progress{margin-bottom:8px;}
+  .prog-label{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-bottom:4px;}
+  .prog-bar-wrap{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;}
+  .prog-bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent3));border-radius:3px;transition:width .5s;}
+  .reset-btn{width:100%;padding:7px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text3);font-family:'Syne',sans-serif;font-size:0.72rem;cursor:pointer;transition:all .2s;font-weight:600;}
+  .reset-btn:hover{background:rgba(239,68,68,0.1);color:var(--danger);border-color:var(--danger);}
+  #content{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+  .view{display:none;flex:1;flex-direction:column;overflow:hidden;}
+  .view.active{display:flex;}
+  /* HOME */
+  #homeView{overflow-y:auto;padding:40px 28px;}
+  .home-hero{text-align:center;max-width:620px;margin:0 auto 36px;}
+  .home-hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:2.1rem;color:var(--text);margin-bottom:12px;line-height:1.25;}
+  .home-hero h1 span{color:var(--accent);}
+  .home-hero p{color:var(--text2);font-size:0.93rem;line-height:1.7;}
+  .home-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;max-width:860px;margin:0 auto;}
+  .home-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;cursor:pointer;transition:all .25s;text-align:center;}
+  .home-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--glow);}
+  .home-card-icon{font-size:36px;margin-bottom:12px;}
+  .home-card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--text);margin-bottom:6px;}
+  .home-card-desc{font-size:0.82rem;color:var(--text2);line-height:1.55;}
+  .stats-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:28px auto 0;max-width:700px;}
+  .stat-box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 22px;text-align:center;flex:1;min-width:130px;}
+  .stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.9rem;color:var(--accent);}
+  .stat-label{font-size:0.75rem;color:var(--text3);margin-top:2px;}
+  /* LEARN */
+  #learnView{overflow-y:auto;padding:28px;}
+  .learn-header{margin-bottom:22px;}
+  .learn-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.75rem;color:var(--text);margin-bottom:6px;}
+  .learn-subtitle{color:var(--text2);font-size:0.88rem;}
+  .learn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+  .concept-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+  .concept-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent));transform:scaleX(0);transition:transform .25s;transform-origin:left;}
+  .concept-card:hover::before{transform:scaleX(1);}
+  .concept-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--glow);}
+  .concept-card.locked-card{opacity:0.45;cursor:not-allowed;}
+  .concept-card.locked-card:hover{transform:none;border-color:var(--border);box-shadow:none;}
+  .concept-card.locked-card:hover::before{transform:scaleX(0);}
+  .card-icon{font-size:26px;margin-bottom:10px;}
+  .card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.98rem;color:var(--text);margin-bottom:5px;}
+  .card-desc{font-size:0.81rem;color:var(--text2);line-height:1.5;}
+  .card-footer{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap;}
+  .card-tag{display:inline-block;padding:3px 9px;border-radius:12px;font-family:'Space Mono',monospace;font-size:0.63rem;background:rgba(0,212,255,0.1);color:var(--accent);}
+  /* QUIZ CHAPTER PICKER */
+  .qcard-grid{display:flex;flex-direction:column;gap:10px;padding:16px 0;}
+  .qcard{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--panel);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;}
+  .qcard:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);transform:translateX(3px);}
+  .qcard-locked{opacity:0.42;cursor:not-allowed;}
+  .qcard-locked:hover{border-color:var(--border);background:var(--panel);transform:none;}
+  .qcard-icon{font-size:26px;flex-shrink:0;width:40px;text-align:center;}
+  .qcard-body{flex:1;min-width:0;}
+  .qcard-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.92rem;color:var(--text);margin-bottom:3px;}
+  .qcard-tag{font-size:0.73rem;color:var(--text3);font-family:'Space Mono',monospace;}
+  .qcard-badge{padding:4px 10px;border-radius:20px;font-family:'Space Mono',monospace;font-size:0.67rem;white-space:nowrap;flex-shrink:0;}
+  .qcard-badge.locked{background:rgba(100,116,139,0.15);color:var(--text3);border:1px solid var(--border);}
+  .qcard-badge.pass{background:rgba(16,185,129,0.15);color:var(--accent3);border:1px solid rgba(16,185,129,0.3);}
+  .qcard-badge.fail{background:rgba(239,68,68,0.12);color:var(--danger);border:1px solid rgba(239,68,68,0.2);}
+  .qcard-badge.new{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+  /* QUIZ */
+  #quizView{display:flex;flex-direction:column;overflow:hidden;}
+  .quiz-top{padding:20px 24px 0;flex-shrink:0;}
+  .quiz-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .quiz-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;}
+  .quiz-meta{font-family:'Space Mono',monospace;font-size:0.74rem;color:var(--text2);}
+  .quiz-progress-bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;}
+  .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .4s;}
+  #quizContent{overflow-y:auto;flex:1;padding:0 24px 24px;}
+  .question-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin-top:16px;}
+  .question-num{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent2);margin-bottom:7px;}
+  .question-text{font-family:'Syne',sans-serif;font-weight:600;font-size:1.02rem;color:var(--text);line-height:1.5;margin-bottom:16px;}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option{padding:11px 15px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);cursor:pointer;transition:all .2s;font-size:0.87rem;display:flex;align-items:center;gap:10px;}
+  .option:hover:not(.disabled){border-color:var(--accent);background:rgba(0,212,255,0.05);}
+  .option.correct{border-color:var(--accent3);background:rgba(16,185,129,0.1);color:var(--accent3);}
+  .option.wrong{border-color:var(--danger);background:rgba(239,68,68,0.1);color:var(--danger);}
+  .option.disabled{cursor:not-allowed;}
+  .option-letter{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:0.7rem;flex-shrink:0;}
+  .feedback-box{margin-top:14px;padding:13px;border-radius:10px;font-size:0.84rem;line-height:1.6;border:1px solid;}
+  .feedback-box.correct{border-color:var(--accent3);background:rgba(16,185,129,0.08);color:var(--accent3);}
+  .feedback-box.wrong{border-color:var(--danger);background:rgba(239,68,68,0.08);color:var(--text);}
+  .quiz-nav{display:flex;gap:12px;justify-content:flex-end;margin-top:14px;}
+  .btn{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:0.84rem;transition:all .2s;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:var(--glow);}
+  .btn-secondary{background:var(--panel);color:var(--text2);border:1px solid var(--border);}
+  .btn-secondary:hover{color:var(--text);border-color:var(--text2);}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+  .results-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:30px;text-align:center;margin-top:16px;}
+  .results-score{font-family:'Syne',sans-serif;font-weight:800;font-size:3.3rem;margin-bottom:4px;}
+  .results-score.pass{color:var(--accent3);}
+  .results-score.fail{color:var(--danger);}
+  .results-label{color:var(--text2);font-size:0.88rem;margin-bottom:18px;}
+  .results-msg{padding:13px 18px;border-radius:10px;font-size:0.87rem;line-height:1.6;margin-bottom:18px;}
+  .results-msg.pass{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--text);}
+  .results-msg.fail{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:var(--text);}
+  .results-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  /* SCHEDULE */
+  #scheduleView{overflow-y:auto;padding:24px;}
+  .schedule-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:16px;}
+  .day-col{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:9px 7px;min-height:100px;}
+  .day-label{font-family:'Syne',sans-serif;font-weight:700;font-size:0.7rem;color:var(--text3);text-align:center;margin-bottom:7px;}
+  .day-task{padding:5px 7px;border-radius:6px;font-size:0.67rem;margin-bottom:4px;cursor:pointer;border:1px solid;transition:all .15s;line-height:1.35;}
+  .task-study{background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.2);color:var(--accent);}
+  .task-quiz{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:var(--accent2);}
+  .task-review{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.2);color:var(--accent3);}
+  .task-done{opacity:0.38;text-decoration:line-through;}
+  .schedule-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:0.77rem;color:var(--text2);}
+  .legend-dot{width:10px;height:10px;border-radius:3px;}
+  .study-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
+  .tip-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:15px;}
+  .tip-icon{font-size:20px;margin-bottom:7px;}
+  .tip-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.81rem;color:var(--text);margin-bottom:4px;}
+  .tip-text{font-size:0.77rem;color:var(--text2);line-height:1.5;}
+  ::-webkit-scrollbar{width:5px;height:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:90%;max-width:660px;max-height:88vh;overflow-y:auto;padding:28px;animation:modalIn .22s ease;position:relative;}
+  @keyframes modalIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);}}
+  .modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;margin-bottom:14px;padding-right:32px;}
+  .modal-close{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;}
+  .modal-close:hover{color:var(--text);}
+  .lesson-content{font-size:0.87rem;line-height:1.75;color:var(--text2);}
+  .lesson-content h3{font-family:'Syne',sans-serif;color:var(--accent);font-size:0.98rem;margin:16px 0 5px;border-bottom:1px solid var(--border);padding-bottom:4px;}
+  .lesson-content h4{font-family:'Syne',sans-serif;color:var(--accent4);font-size:0.86rem;margin:10px 0 3px;}
+  .lesson-content ul,.lesson-content ol{padding-left:18px;margin:5px 0;}
+  .lesson-content li{margin-bottom:5px;}
+  .lesson-content pre{background:rgba(0,0,0,0.55);padding:13px;border-radius:8px;border:1px solid var(--border);overflow-x:auto;font-family:'Space Mono',monospace;font-size:0.73rem;color:var(--accent4);line-height:1.5;margin:9px 0;}
+  .lesson-content code{font-family:'Space Mono',monospace;font-size:0.77rem;background:rgba(0,0,0,0.4);padding:2px 6px;border-radius:4px;color:var(--accent4);}
+  .lesson-content strong{color:var(--text);}
+  .lesson-content p{margin-bottom:7px;}
+  .modal-footer{margin-top:20px;display:flex;gap:10px;justify-content:flex-end;}
+  #toast{position:fixed;bottom:24px;right:24px;z-index:300;padding:12px 20px;border-radius:10px;border:1px solid;font-family:'Syne',sans-serif;font-weight:600;font-size:0.84rem;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;}
+  #toast.show{transform:translateY(0);opacity:1;}
+  #toast.success{background:rgba(16,185,129,0.15);border-color:var(--accent3);color:var(--accent3);}
+  #toast.error{background:rgba(239,68,68,0.12);border-color:var(--danger);color:var(--danger);}
+  #toast.info{background:rgba(0,212,255,0.1);border-color:var(--accent);color:var(--accent);}
+  @media(max-width:700px){#sidebar{display:none;}.schedule-grid{grid-template-columns:repeat(3,1fr);}.home-hero h1{font-size:1.6rem;}}
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <div class="logo"><div class="logo-icon">🎓</div>Study Bot — Data Structures</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('home')">🏠 Home</button>
+    <button class="nav-tab" onclick="switchView('learn')">📚 Learn</button>
+    <button class="nav-tab" onclick="switchView('quiz')">🧠 Quiz</button>
+    <button class="nav-tab" onclick="switchView('schedule')">📅 Schedule</button>
+  </div>
+  <div class="progress-badge">
+    <span class="xp-label" id="xpLabel">0 XP</span>
+    <div class="xp-bar-wrap"><div class="xp-bar" id="xpBar" style="width:0%"></div></div>
+    <div class="chapter-badge" id="chapterBadge">Ch. 1</div>
+  </div>
+</nav>
+
+<div id="main">
+  <aside id="sidebar">
+    <div class="sidebar-header">Chapters</div>
+    <div class="chapter-list" id="chapterList"></div>
+    <div class="sidebar-footer">
+      <div class="overall-progress">
+        <div class="prog-label"><span>Overall Progress</span><span id="overallPct">0%</span></div>
+        <div class="prog-bar-wrap"><div class="prog-bar" id="overallBar" style="width:0%"></div></div>
+      </div>
+      <button class="reset-btn" onclick="confirmReset()">↺ Reset Progress</button>
+    </div>
+  </aside>
+
+  <div id="content">
+
+    <div id="homeView" class="view active">
+      <div class="home-hero">
+        <h1>Master <span>Data Structures</span><br>Step by Step</h1>
+        <p>A complete self-paced curriculum for C++ students. Read full lessons, then prove your understanding with chapter quizzes. Score <strong>75% or higher</strong> to unlock the next chapter.</p>
+      </div>
+      <div class="home-cards">
+        <div class="home-card" onclick="switchView('learn')">
+          <div class="home-card-icon">📚</div>
+          <div class="home-card-title">Learn</div>
+          <div class="home-card-desc">Full written lessons with C++ code examples for every chapter. Open any unlocked chapter to read.</div>
+        </div>
+        <div class="home-card" onclick="switchView('quiz')">
+          <div class="home-card-icon">🧠</div>
+          <div class="home-card-title">Quiz</div>
+          <div class="home-card-desc">8-question chapter quizzes with instant feedback. Score 75%+ to unlock the next chapter.</div>
+        </div>
+        <div class="home-card" onclick="switchView('schedule')">
+          <div class="home-card-icon">📅</div>
+          <div class="home-card-title">Schedule</div>
+          <div class="home-card-desc">Your 4-week study plan with daily tasks. Click any task to mark it complete.</div>
+        </div>
+      </div>
+      <div class="stats-row" id="statsRow"></div>
+    </div>
+
+    <div id="learnView" class="view" style="overflow-y:auto;padding:28px;">
+      <div class="learn-header">
+        <div class="learn-title">📚 Data Structures Curriculum</div>
+        <div class="learn-subtitle">Click any unlocked chapter card to read the full lesson. When you're ready, go to the <strong style="color:var(--accent)">🧠 Quiz tab</strong> to take the chapter quiz and unlock the next chapter.</div>
+      </div>
+      <div class="learn-grid" id="learnGrid"></div>
+    </div>
+
+    <div id="quizView" class="view">
+      <div class="quiz-top">
+        <div class="quiz-header">
+          <div class="quiz-title" id="quizTitle">🧠 Chapter Quizzes</div>
+          <div class="quiz-meta" id="quizMeta">Select a chapter below to begin</div>
+        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+      </div>
+      <div id="quizContent"></div>
+    </div>
+
+    <div id="scheduleView" class="view">
+      <div class="learn-header">
+        <div class="learn-title">📅 4-Week Study Schedule</div>
+        <div class="learn-subtitle">Click any task to mark it complete. Work through chapters in order.</div>
+      </div>
+      <div class="schedule-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Study Lesson</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div>Chapter Quiz</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>Review</div>
+      </div>
+      <div id="scheduleContainer"></div>
+      <div class="learn-title" style="font-size:1.05rem;margin:22px 0 12px">⚡ Study Tips</div>
+      <div class="study-tips" id="studyTips"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalBg(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="lesson-content" id="modalContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Close Lesson</button>
+      <button class="btn btn-primary" onclick="goToQuizFromLesson()">Go to Quiz Tab →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const CHAPTERS=[
+  {id:0,title:"Introduction to Data Structures",icon:"🌐",tag:"Foundation",
+   desc:"What are data structures, ADTs, and Big-O notation? Build your foundation.",
+   lesson:`<h3>What Is a Data Structure?</h3><p>A <strong>data structure</strong> is a way of organizing and storing data so it can be accessed and modified efficiently. Different structures suit different tasks:</p><ul><li>Stack books in a pile → <strong>Stack (LIFO)</strong></li><li>Line them on a shelf → <strong>Array / Linked List</strong></li><li>Organize by topic in branches → <strong>Tree</strong></li></ul><h3>Why Data Structures Matter</h3><p>You know C++ basics — variables, loops, functions, classes. Data structures are the next level: they determine <em>how efficiently</em> your program runs.</p><ul><li><strong>Speed:</strong> The right structure can make an operation 1,000× faster.</li><li><strong>Memory:</strong> Efficient structures use less RAM.</li><li><strong>Clarity:</strong> Well-chosen structures make code easier to maintain.</li></ul><h3>Abstract Data Types (ADTs)</h3><p>An <strong>ADT</strong> defines <em>what</em> a structure does, not <em>how</em>. It's a contract — the implementation is separate.</p><ul><li>A <strong>List ADT</strong> says: "I support insert, delete, search." Whether it uses an array or linked list underneath doesn't matter to the caller.</li></ul><h3>Big-O Notation</h3><p>Big-O describes how runtime grows as input size <code>n</code> grows:</p><pre>O(1)      – Constant    – array index access (best)
+O(log n)  – Logarithmic – binary search
+O(n)      – Linear      – scanning all elements
+O(n log n)– Log-linear  – merge sort
+O(n²)     – Quadratic   – nested loops (slow for large n)</pre><h3>C++ Review: Arrays</h3><pre>int arr[5] = {10, 20, 30, 40, 50};
+cout &lt;&lt; arr[2];  // Output: 30  — O(1) access
+// Indices start at 0!</pre><h3>Key Takeaways</h3><ul><li>Data structures organize data for efficient use.</li><li>ADTs define <em>what</em>; implementations define <em>how</em>.</li><li>Big-O lets us compare efficiency before running code.</li></ul>`,
+   quiz:[
+     {q:"What does ADT stand for?",opts:["Abstract Data Type","Array Data Transfer","Automated Data Tool","Abstract Design Template"],ans:0,exp:"ADT = Abstract Data Type. It defines what operations a structure supports without specifying how they are implemented."},
+     {q:"Which Big-O is most efficient (fastest)?",opts:["O(n²)","O(n)","O(log n)","O(1)"],ans:3,exp:"O(1) = constant time — the operation takes the same time regardless of input size, like array index access."},
+     {q:"For int arr[5]={10,20,30,40,50}, what is arr[3]?",opts:["30","40","50","20"],ans:1,exp:"Indices start at 0: arr[0]=10, arr[1]=20, arr[2]=30, arr[3]=40, arr[4]=50. So arr[3]=40."},
+     {q:"A structure where you add/remove only from the front follows:",opts:["LIFO — Stack","FIFO — Queue","Random Access — Array","Hierarchical — Tree"],ans:1,exp:"FIFO (First In First Out) = Queue. Elements enter at back, leave from front — like a real-world line."},
+     {q:"Which Big-O statement is TRUE?",opts:["O(n²) is better than O(n)","O(1) grows linearly","Big-O measures how efficiency scales with input","Big-O only measures memory"],ans:2,exp:"Big-O describes how runtime (or memory) scales as input n grows. It's our primary tool for comparing algorithms."},
+     {q:"Why do we need data structures beyond variables?",opts:["We don't","To organise and efficiently process large data collections","Only matters in Java","Required by the compiler"],ans:1,exp:"Variables store single values. Data structures let us organise, store, and efficiently process large collections."},
+     {q:"C++ arrays provide which access type?",opts:["O(n) sequential only","O(log n) binary","O(1) random access by index","O(n²) nested"],ans:2,exp:"Arrays give O(1) direct access — memory address computed instantly using the index."},
+     {q:"An ADT is best described as:",opts:["A specific C++ class","A definition of behavior without implementation details","A type of loop","A built-in library"],ans:1,exp:"ADT defines WHAT operations are available (the contract) without specifying HOW they're implemented."}
+   ]},
+  {id:1,title:"Arrays & Strings",icon:"📦",tag:"Linear",
+   desc:"Static and dynamic arrays, 2D arrays, two-pointer technique, string operations.",
+   lesson:`<h3>Static Arrays</h3><p>Fixed size set at compile time. Elements stored <em>contiguously</em> in memory.</p><pre>int grades[5] = {95, 87, 72, 88, 91};
+// Access:           O(1)
+// Search (linear):  O(n)
+// Insert/Delete middle: O(n) — must shift</pre><h3>Dynamic Arrays — std::vector</h3><pre>#include &lt;vector&gt;
+vector&lt;int&gt; v = {1, 2, 3};
+v.push_back(4);           // O(1) amortized
+v.pop_back();             // O(1)
+v.insert(v.begin()+1,99); // O(n) — shifts right
+cout &lt;&lt; v.size();         // element count
+cout &lt;&lt; v[0];             // O(1) access</pre><h3>2D Arrays</h3><pre>int matrix[3][3] = {{1,2,3},{4,5,6},{7,8,9}};
+cout &lt;&lt; matrix[1][2];  // Row 1, Col 2 → 6</pre><h3>Two-Pointer Technique — O(n)</h3><pre>// Reverse array in-place
+int left=0, right=arr.size()-1;
+while(left &lt; right){ swap(arr[left],arr[right]); left++; right--; }
+
+// Check palindrome
+bool isPalindrome(string s){
+    int l=0, r=s.length()-1;
+    while(l &lt; r){ if(s[l]!=s[r]) return false; l++; r--; }
+    return true;
+}</pre><h3>Strings in C++</h3><pre>#include &lt;string&gt;
+string s = "Hello";
+s.length();       // 5
+s[0];             // 'H' — O(1)
+s.substr(1,3);    // "ell" — O(k)
+s.find("ll");     // index 2 — O(n)
+s += " World";    // concatenate — O(n)</pre>`,
+   quiz:[
+     {q:"Time complexity of accessing arr[i]:",opts:["O(n)","O(log n)","O(1)","O(n²)"],ans:2,exp:"O(1) — address computed directly as base + i × element_size. No iteration needed."},
+     {q:"Inserting at the beginning of an array requires elements to:",opts:["Be deleted","All shift right","Stay put","Wrap to end"],ans:1,exp:"All existing elements shift right to make room — O(n) time."},
+     {q:"Which C++ container is a resizable dynamic array?",opts:["std::list","std::set","std::vector","std::map"],ans:2,exp:"std::vector is C++'s dynamic array. It grows automatically. push_back() is amortized O(1)."},
+     {q:"matrix[2][1] in a 3×3 matrix accesses:",opts:["Row 1 Col 2","Row 2 Col 0","Row 2 Col 1","Row 0 Col 2"],ans:2,exp:"matrix[row][col] → matrix[2][1] = third row (index 2), second column (index 1)."},
+     {q:"The two-pointer technique's main benefit is:",opts:["Accessing 2D arrays","Solving pair/range problems in O(n) instead of O(n²)","Creating dynamic arrays","Sorting in O(1)"],ans:1,exp:"Two pointers moving inward solve problems like reverse and palindrome in O(n) vs O(n²) with nested loops."},
+     {q:"string s=\"Data\"; s.length() returns:",opts:["3","5","4","6"],ans:2,exp:"\"Data\" = D-a-t-a = 4 characters."},
+     {q:"Which vector operation is O(n)?",opts:["push_back()","Access v[i]","pop_back()","Insert in middle"],ans:3,exp:"Middle insertion shifts all following elements — O(n). push_back and access are O(1)."},
+     {q:"Reversing \"Hello\" with two pointers — first swap:",opts:["H and l","H and o","e and o","l and l"],ans:1,exp:"Start at both ends: index 0 ('H') and index 4 ('o') swap first, then pointers move inward."}
+   ]},
+  {id:2,title:"Linked Lists",icon:"🔗",tag:"Linear",
+   desc:"Singly and doubly linked lists, pointers, traversal, insertion, and deletion.",
+   lesson:`<h3>What Is a Linked List?</h3><p>A sequence of <strong>nodes</strong> — each stores data and a pointer to the next node. Nodes are NOT contiguous in memory.</p><h3>Singly Linked List Node</h3><pre>struct Node {
+    int data;
+    Node* next;
+    Node(int val) : data(val), next(nullptr) {}
+};</pre><h3>Building a List</h3><pre>Node* head = new Node(10);
+head->next = new Node(20);
+head->next->next = new Node(30);
+// 10 → 20 → 30 → nullptr</pre><h3>Traversal — O(n)</h3><pre>Node* curr = head;
+while(curr != nullptr){
+    cout &lt;&lt; curr->data &lt;&lt; " ";
+    curr = curr->next;
+}</pre><h3>Insert at Head — O(1)</h3><pre>Node* insertHead(Node* head, int val){
+    Node* n = new Node(val);
+    n->next = head;
+    return n;  // New head
+}</pre><h3>Delete a Node — O(n)</h3><pre>Node* curr=head, *prev=nullptr;
+while(curr && curr->data!=target){ prev=curr; curr=curr->next; }
+if(curr){
+    if(prev) prev->next=curr->next;
+    else head=curr->next;
+    delete curr;
+}</pre><h3>Doubly Linked List</h3><pre>struct DNode { int data; DNode* prev; DNode* next; };</pre><ul><li>✅ Traverse backwards</li><li>✅ Easier deletion (prev built in)</li><li>❌ Extra memory per node</li></ul><h3>Array vs Linked List</h3><pre>Operation         Array   Linked List
+Access by index   O(1)✅  O(n)❌
+Insert at head    O(n)❌  O(1)✅
+Search            O(n)    O(n)
+Size              Fixed   Dynamic</pre>`,
+   quiz:[
+     {q:"A singly linked list node contains:",opts:["Only data","Data and two pointers","Data and a next pointer","Only a pointer"],ans:2,exp:"Node contains: (1) the data value, and (2) a next pointer to the next node."},
+     {q:"Accessing the 5th element in a linked list:",opts:["O(1)","O(log n)","O(n)","O(5)"],ans:2,exp:"No random access — must traverse from head one node at a time: O(n) worst case."},
+     {q:"Inserting at the HEAD of a linked list is:",opts:["O(n)","O(log n)","O(1)","O(n²)"],ans:2,exp:"Create node, set next=head, update head. Three pointer operations — O(1)."},
+     {q:"Forgetting to update prev->next when deleting causes:",opts:["Nothing bad","Memory leak and rest of list lost","Auto-removal","Immediate crash"],ans:1,exp:"prev->next still points to deleted node — rest of list unreachable. Memory leak + logical corruption."},
+     {q:"Doubly linked list differs because:",opts:["Stores two values","Has next AND prev pointers","Uses arrays inside","Cannot go forward"],ans:1,exp:"Doubly linked: each node has next (forward) AND prev (backward) pointers."},
+     {q:"Which is faster in a linked list vs array?",opts:["Index access","Insert at head","Binary search","Sorting"],ans:1,exp:"Insert at head is O(1) for linked list (pointer update) vs O(n) for array (shift all)."},
+     {q:"Correct C++ to create a heap node:",opts:["Node n=Node(5);","Node* n=new Node(5);","int* n=new int(5);","Node n*=malloc(Node);"],ans:1,exp:"Node* n = new Node(value); — allocates on heap and returns pointer."},
+     {q:"You've reached the last node when:",opts:["curr==head","curr->next==nullptr","curr->data==0","curr->prev==nullptr"],ans:1,exp:"Last node's next = nullptr. When curr->next==nullptr, curr IS the last node."}
+   ]},
+  {id:3,title:"Stacks",icon:"📚",tag:"Linear",
+   desc:"LIFO principle, push/pop, C++ std::stack, and real-world applications.",
+   lesson:`<h3>What Is a Stack?</h3><p>A <strong>Last In, First Out (LIFO)</strong> structure. Like a stack of trays — only the top is accessible.</p><h3>Core Operations — All O(1)</h3><ul><li><strong>push(x)</strong> — Add to top</li><li><strong>pop()</strong> — Remove from top</li><li><strong>top()</strong> — View top without removing</li><li><strong>isEmpty()</strong> — Check if empty</li></ul><h3>C++ std::stack</h3><pre>#include &lt;stack&gt;
+stack&lt;int&gt; s;
+s.push(10); s.push(20); s.push(30);
+cout &lt;&lt; s.top();   // 30  (LIFO)
+s.pop();
+cout &lt;&lt; s.top();   // 20
+cout &lt;&lt; s.size();  // 2</pre><h3>Manual Stack (Array)</h3><pre>class Stack {
+    int arr[100]; int topIdx=-1;
+public:
+    void push(int x){ arr[++topIdx]=x; }
+    void pop()      { if(!isEmpty()) topIdx--; }
+    int  top()      { return arr[topIdx]; }
+    bool isEmpty()  { return topIdx==-1; }
+};</pre><h3>Real-World Applications</h3><ul><li><strong>Function call stack:</strong> Push on call, pop on return.</li><li><strong>Undo (Ctrl+Z):</strong> Push each action, pop to undo.</li><li><strong>Browser back button:</strong> Push each page, pop to go back.</li><li><strong>Bracket matching:</strong> Push opens, pop on close.</li></ul><h3>Classic: Balanced Parentheses</h3><pre>bool isBalanced(string s){
+    stack&lt;char&gt; st;
+    for(char c:s){
+        if(c=='('||c=='['||c=='{') st.push(c);
+        else{
+            if(st.empty()) return false;
+            char t=st.top(); st.pop();
+            if(c==')'&&t!='(') return false;
+            if(c==']'&&t!='[') return false;
+            if(c=='}'&&t!='{') return false;
+        }
+    }
+    return st.empty();
+}</pre>`,
+   quiz:[
+     {q:"LIFO stands for:",opts:["List In First Out","Last Input First Output","Last In First Out","Linear Input Flow Order"],ans:2,exp:"LIFO = Last In, First Out. Most recently pushed element is first popped. Like a stack of plates."},
+     {q:"After push(5),push(10),push(15) — top() returns:",opts:["5","10","15","0"],ans:2,exp:"15 was pushed last, so it sits on top. LIFO: last in = first out."},
+     {q:"Time complexity of push() and pop():",opts:["O(n)","O(log n)","O(1)","O(n²)"],ans:2,exp:"Both only touch the top — no traversal. Both are O(1)."},
+     {q:"Which scenario best models a stack?",opts:["Grocery checkout line","Browser back button","Sorted contacts","Round-robin scheduler"],ans:1,exp:"Browser back = LIFO. Each page visit pushed, Back pops most recent."},
+     {q:"Empty stack when closing bracket encountered means:",opts:["String is balanced","No matching opening bracket — return false","Push the closing bracket","Continue normally"],ans:1,exp:"Empty stack + closing bracket = unmatched closer. Return false immediately."},
+     {q:"A function is POPPED off the call stack when:",opts:["Called","Defined","It returns","Has no parameters"],ans:2,exp:"Pushed on call, popped on return. This is how C++ tracks execution order."},
+     {q:"topIdx==-1 means the stack is:",opts:["Full","Has one element","Overflowed","Empty"],ans:3,exp:"-1 is the sentinel for empty — no valid array index used yet."},
+     {q:"Header needed for std::stack:",opts:["<array>","<list>","<stack>","<vector>"],ans:2,exp:"#include <stack> — each STL container has its own header."}
+   ]},
+  {id:4,title:"Queues",icon:"🚦",tag:"Linear",
+   desc:"FIFO principle, enqueue/dequeue, circular queue, priority queue, deque.",
+   lesson:`<h3>What Is a Queue?</h3><p>A <strong>First In, First Out (FIFO)</strong> structure. Like a ticket line — first in, first served.</p><h3>Core Operations — All O(1)</h3><ul><li><strong>enqueue(x)</strong> — Add to back</li><li><strong>dequeue()</strong> — Remove from front</li><li><strong>front()</strong> — View front without removing</li><li><strong>isEmpty()</strong> — Check if empty</li></ul><h3>C++ std::queue</h3><pre>#include &lt;queue&gt;
+queue&lt;int&gt; q;
+q.push(10); q.push(20); q.push(30);
+cout &lt;&lt; q.front(); // 10 (FIFO)
+q.pop();            // removes 10
+cout &lt;&lt; q.front(); // 20</pre><h3>Circular Queue</h3><p>Recycles wasted front space using modulo arithmetic:</p><pre>rear  = (rear+1)  % capacity;
+front = (front+1) % capacity;</pre><h3>Priority Queue (max-heap by default)</h3><pre>#include &lt;queue&gt;
+priority_queue&lt;int&gt; pq;
+pq.push(5); pq.push(1); pq.push(9);
+cout &lt;&lt; pq.top();  // 9 — largest first
+pq.pop();
+cout &lt;&lt; pq.top();  // 5</pre><h3>Deque (Double-Ended)</h3><pre>#include &lt;deque&gt;
+deque&lt;int&gt; dq;
+dq.push_front(1); dq.push_back(2);
+dq.pop_front();   dq.pop_back();</pre><h3>Real-World Applications</h3><ul><li><strong>CPU scheduling:</strong> Processes queue for the CPU.</li><li><strong>BFS traversal:</strong> Level-by-level graph exploration.</li><li><strong>Printer queue:</strong> Jobs in submission order.</li></ul>`,
+   quiz:[
+     {q:"FIFO stands for:",opts:["Fast Input Fast Output","First In First Out","Final Input Final Output","Fixed Input Fixed Output"],ans:1,exp:"FIFO = First In, First Out. First added = first removed."},
+     {q:"After enqueue(1),enqueue(2),enqueue(3) — front() returns:",opts:["3","2","1","0"],ans:2,exp:"1 was enqueued first, so it's at the front. FIFO."},
+     {q:"A Circular Queue solves:",opts:["Slow enqueue","Wasted space when front moves right after dequeues","Priority ordering","Memory leaks"],ans:1,exp:"Simple array queue wastes left space after dequeues. Circular queue recycles it via modulo."},
+     {q:"std::priority_queue<int> top() returns:",opts:["Smallest","Most recent","Largest (max-heap)","First added"],ans:2,exp:"C++ priority_queue is max-heap by default — largest always at top."},
+     {q:"Which algorithm uses a queue internally?",opts:["DFS","Merge Sort","BFS","Binary Search"],ans:2,exp:"BFS uses a Queue to explore nodes level by level in FIFO order."},
+     {q:"A deque differs from a queue because:",opts:["It's slower","Only allows rear insertion","Supports insert/delete at BOTH ends","Orders by priority"],ans:2,exp:"Deque = Double-Ended Queue: push_front, push_back, pop_front, pop_back all supported."},
+     {q:"Enqueue and dequeue time complexity:",opts:["O(n)","O(log n)","O(1)","O(n²)"],ans:2,exp:"Both are O(1) — just pointer/index updates, no traversal."},
+     {q:"Which is NOT a queue application?",opts:["Printer spooler","CPU scheduling","Browser back button","BFS traversal"],ans:2,exp:"Browser back = LIFO Stack. Printer, CPU scheduling, BFS all use FIFO queues."}
+   ]},
+  {id:5,title:"Trees & Binary Trees",icon:"🌳",tag:"Non-Linear",
+   desc:"Tree terminology, binary trees, BST, in/pre/post-order traversals.",
+   lesson:`<h3>Tree Terminology</h3><ul><li><strong>Root:</strong> Topmost node — no parent</li><li><strong>Leaf:</strong> Node with no children</li><li><strong>Height:</strong> Longest root-to-leaf path</li><li><strong>Depth:</strong> Distance from root to a node</li></ul><h3>Binary Tree Node</h3><pre>struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x): val(x),left(nullptr),right(nullptr){}
+};</pre><h3>BST Property</h3><p>For EVERY node: <strong>left child &lt; node &lt; right child</strong> (applies recursively).</p><pre>// Search: O(h)
+TreeNode* search(TreeNode* root, int t){
+    if(!root||root->val==t) return root;
+    if(t &lt; root->val) return search(root->left,t);
+    return search(root->right,t);
+}
+// Insert: O(h)
+TreeNode* insert(TreeNode* root, int v){
+    if(!root) return new TreeNode(v);
+    if(v &lt; root->val) root->left=insert(root->left,v);
+    else root->right=insert(root->right,v);
+    return root;
+}</pre><h3>Traversals</h3><pre>// IN-ORDER:  Left→Root→Right → SORTED output
+void inorder(TreeNode* r){ if(!r)return; inorder(r->left); cout&lt;&lt;r->val&lt;&lt;" "; inorder(r->right); }
+// PRE-ORDER: Root→Left→Right → copy a tree
+void preorder(TreeNode* r){ if(!r)return; cout&lt;&lt;r->val&lt;&lt;" "; preorder(r->left); preorder(r->right); }
+// POST-ORDER:Left→Right→Root → delete a tree
+void postorder(TreeNode* r){ if(!r)return; postorder(r->left); postorder(r->right); cout&lt;&lt;r->val&lt;&lt;" "; }</pre><h3>Complexity</h3><ul><li><strong>Balanced BST:</strong> O(log n)</li><li><strong>Skewed BST:</strong> degrades to O(n)</li></ul>`,
+   quiz:[
+     {q:"In a BST, smaller values go to the:",opts:["Right subtree","Root itself","Left subtree","Any position"],ans:2,exp:"BST: smaller → LEFT, larger → RIGHT. Applies recursively to every node."},
+     {q:"Which traversal gives sorted BST output?",opts:["Pre-order","Post-order","In-order","Level-order"],ans:2,exp:"In-order (Left→Root→Right) visits nodes in ascending sorted order."},
+     {q:"A leaf node is:",opts:["Topmost node","Node with no children","Node with two children","Always deepest"],ans:1,exp:"Leaf node: both left and right pointers are nullptr."},
+     {q:"Search in a BALANCED BST:",opts:["O(n)","O(n²)","O(log n)","O(1)"],ans:2,exp:"Each comparison eliminates half the nodes — like binary search. O(log n)."},
+     {q:"Pre-order visits in order:",opts:["Left→Right→Root","Root→Left→Right","Left→Root→Right","Right→Root→Left"],ans:1,exp:"Pre-order: Root FIRST, then Left, then Right."},
+     {q:"Skewed BST search degrades to:",opts:["O(log n)","O(1)","O(n)","O(n log n)"],ans:2,exp:"Skewed BST = linked list. Must traverse every node worst case: O(n)."},
+     {q:"Post-order traversal is used for:",opts:["Sorted output","Copying","Deleting tree (children before parent)","Height finding"],ans:2,exp:"Post-order processes children before parent — correct for memory deletion."},
+     {q:"Insert 7 into BST with root=10, left=5. Where?",opts:["Left of 5","Right child of 5","Right of 10","Left of 10"],ans:1,exp:"7<10→go left. 7>5→go right. 7 becomes right child of 5."}
+   ]},
+  {id:6,title:"Hash Tables",icon:"#️⃣",tag:"Non-Linear",
+   desc:"Hash functions, collision resolution (chaining & probing), load factor, unordered_map.",
+   lesson:`<h3>What Is a Hash Table?</h3><p>Maps <em>keys</em> to <em>values</em> using a <strong>hash function</strong> that converts any key to an array index in O(1).</p><pre>index = hash(key) % tableSize;
+// "Alice" → hash → 12345 → 12345%10 = 5 → stored at [5]</pre><h3>C++ unordered_map</h3><pre>#include &lt;unordered_map&gt;
+unordered_map&lt;string,int&gt; scores;
+scores["Alice"]=95;          // Insert O(1)
+cout &lt;&lt; scores["Alice"];     // Lookup O(1)
+scores.erase("Alice");       // Delete O(1)
+if(scores.count("Bob")) ...  // Exists check
+for(auto&[k,v]:scores) cout&lt;&lt;k&lt;&lt;":"&lt;&lt;v;</pre><h3>Collisions</h3><p>Two keys hash to same index. Two solutions:</p><h4>1. Separate Chaining</h4><ul><li>Each bucket = linked list of entries sharing that hash.</li><li>Simple, handles high load well. Extra pointer memory.</li></ul><h4>2. Linear Probing</h4><ul><li>Collision at i → try (i+1)%size, (i+2)%size, etc.</li><li>No extra memory, but clustering can hurt performance.</li></ul><h3>Load Factor</h3><pre>load_factor = n / capacity
+// When > 0.75 → rehash (double capacity, reinsert all)</pre><h3>Complexity</h3><ul><li><strong>Average:</strong> Insert/Search/Delete = O(1)</li><li><strong>Worst (all collide):</strong> O(n)</li></ul><h3>Classic: Frequency Count</h3><pre>unordered_map&lt;char,int&gt; freq;
+for(char c:"hello") freq[c]++;
+// freq['l']=2, freq['h']=1, ...</pre>`,
+   quiz:[
+     {q:"Average lookup in a hash table:",opts:["O(n)","O(log n)","O(1)","O(n²)"],ans:2,exp:"Hash function computes bucket index directly — O(1) average. No searching."},
+     {q:"A collision occurs when:",opts:["Table is full","Two keys hash to same index","Hash returns 0","Key is not a string"],ans:1,exp:"Collision = two different keys → same hash index. Resolved by chaining or probing."},
+     {q:"In separate chaining, each bucket holds:",opts:["One value","A binary tree","A linked list of colliding entries","Fixed-size array"],ans:2,exp:"Chaining: each bucket = linked list of all entries whose key hashes there."},
+     {q:"Load factor formula:",opts:["capacity/n","n×capacity","n/capacity","hash(key)/capacity"],ans:2,exp:"load_factor = n/capacity. When >0.75, rehash to maintain O(1)."},
+     {q:"Which C++ container uses a hash table?",opts:["std::map","std::set","std::vector","std::unordered_map"],ans:3,exp:"std::unordered_map = hash table, O(1) avg. std::map = Red-Black Tree, O(log n)."},
+     {q:"Linear probing puts a colliding element at:",opts:["Linked list at same bucket","Overflow table","Next available bucket","Discards it"],ans:2,exp:"Linear probing: if slot i is full, try (i+1)%size, (i+2)%size… until empty."},
+     {q:"What triggers rehashing?",opts:["Any collision","Load factor exceeds ~0.75","Failed search","Every 100 insertions"],ans:1,exp:"High load factor degrades performance. Rehash: 2× table, reinsert everything."},
+     {q:"Hash tables are BEST for:",opts:["Sorted output","Numeric index access","Fast lookup by arbitrary keys","Minimal memory use"],ans:2,exp:"Hash tables excel at O(1) key-value lookup with any key type — strings, ints, etc."}
+   ]},
+  {id:7,title:"Sorting Algorithms",icon:"🔀",tag:"Algorithms",
+   desc:"Bubble, selection, insertion, merge sort, quick sort — code, complexity, trade-offs.",
+   lesson:`<h3>Why Sorting Matters</h3><p>Sorted data enables binary search O(log n), is a prerequisite for many algorithms, and is a core CS skill.</p><h3>Bubble Sort — O(n²)</h3><pre>void bubbleSort(vector&lt;int&gt;& arr){
+    int n=arr.size();
+    for(int i=0;i&lt;n-1;i++)
+        for(int j=0;j&lt;n-i-1;j++)
+            if(arr[j]&gt;arr[j+1]) swap(arr[j],arr[j+1]);
+}
+// Each pass moves max to end. Simple but slow.</pre><h3>Selection Sort — O(n²)</h3><pre>void selectionSort(vector&lt;int&gt;& arr){
+    int n=arr.size();
+    for(int i=0;i&lt;n-1;i++){
+        int m=i;
+        for(int j=i+1;j&lt;n;j++) if(arr[j]&lt;arr[m]) m=j;
+        swap(arr[i],arr[m]);
+    }
+}
+// Find min, place at front — repeat.</pre><h3>Insertion Sort — O(n²) worst, O(n) best</h3><pre>void insertionSort(vector&lt;int&gt;& arr){
+    for(int i=1;i&lt;(int)arr.size();i++){
+        int key=arr[i],j=i-1;
+        while(j&gt;=0&&arr[j]&gt;key){ arr[j+1]=arr[j]; j--; }
+        arr[j+1]=key;
+    }
+}
+// Like sorting cards. Best for nearly-sorted data.</pre><h3>Merge Sort — O(n log n) always</h3><p>Divide in half, sort each, merge. Stable. Requires O(n) extra space. Guaranteed O(n log n).</p><h3>Quick Sort — O(n log n) average</h3><p>Pick pivot, partition into smaller/larger. In-place. Fast in practice. Worst case O(n²) with bad pivot.</p><h3>Comparison</h3><pre>Algorithm   Best       Avg        Worst      Space  Stable
+Bubble      O(n)       O(n²)      O(n²)      O(1)   Yes
+Selection   O(n²)      O(n²)      O(n²)      O(1)   No
+Insertion   O(n)       O(n²)      O(n²)      O(1)   Yes
+Merge       O(nlogn)   O(nlogn)   O(nlogn)   O(n)   Yes
+Quick       O(nlogn)   O(nlogn)   O(n²)      O(logn)No</pre>`,
+   quiz:[
+     {q:"Bubble Sort worst-case complexity:",opts:["O(n)","O(n log n)","O(n²)","O(log n)"],ans:2,exp:"Nested loops compare all pairs — O(n²) worst case."},
+     {q:"Which sort has the best worst-case?",opts:["Bubble","Selection","Insertion","Merge Sort"],ans:3,exp:"Merge Sort is always O(n log n). Quick Sort degrades to O(n²) worst case."},
+     {q:"Insertion Sort is most efficient when:",opts:["Reverse sorted","Random","Nearly sorted or small","Very large"],ans:2,exp:"Nearly sorted data: inner loop does minimal work, approaches O(n)."},
+     {q:"Merge Sort extra space requirement:",opts:["O(1)","O(log n)","O(n)","O(n²)"],ans:2,exp:"Merge Sort needs O(n) for temporary arrays during the merge step."},
+     {q:"Quick Sort's O(n²) worst case occurs when:",opts:["Pivot always ends up as min/max","Random input","Duplicates present","Odd array size"],ans:0,exp:"Sorted input + last element as pivot → maximally unbalanced partitions → O(n²)."},
+     {q:"'Stable' sort means:",opts:["Always O(n log n)","Equal elements keep original relative order","No extra memory","Any data type"],ans:1,exp:"Stable preserves order of equal elements. Merge Sort is stable; Quick Sort is not."},
+     {q:"Selection Sort's defining step:",opts:["Swap adjacent","Find min and place at front of unsorted portion","Insert into correct spot","Divide in half"],ans:1,exp:"Selection Sort: find minimum in unsorted portion, swap to front. Repeat."},
+     {q:"Best sort for large dataset with limited memory:",opts:["Merge Sort","Bubble Sort","Quick Sort (good pivot)","Insertion Sort"],ans:2,exp:"Quick Sort is in-place O(log n) space, great average performance — preferred when memory is limited."}
+   ]},
+  {id:8,title:"Graphs",icon:"🕸️",tag:"Non-Linear",
+   desc:"Graph types, adjacency matrix vs list, BFS, DFS, and time complexity.",
+   lesson:`<h3>What Is a Graph?</h3><p>G=(V,E) — <strong>Vertices V</strong> (nodes) + <strong>Edges E</strong> (connections). Unlike trees, graphs can have cycles.</p><h3>Types</h3><ul><li><strong>Directed:</strong> A→B ≠ B→A (Twitter follows)</li><li><strong>Undirected:</strong> A—B = B—A (Facebook friends)</li><li><strong>Weighted:</strong> Edges have costs (road distances)</li><li><strong>Acyclic:</strong> No cycles (DAG)</li></ul><h3>Adjacency Matrix — O(V²) space</h3><pre>int adj[4][4]={{0,1,0,1},{1,0,1,0},{0,1,0,1},{1,0,1,0}};
+// adj[i][j]=1 means edge i→j
+// Fast O(1) edge check, wasteful for sparse graphs</pre><h3>Adjacency List — O(V+E) space</h3><pre>vector&lt;vector&lt;int&gt;&gt; adj(4);
+adj[0].push_back(1); adj[0].push_back(3);
+// Efficient for sparse graphs (most real graphs)</pre><h3>BFS — Uses Queue, O(V+E)</h3><pre>void bfs(int start, vector&lt;vector&lt;int&gt;&gt;& adj){
+    vector&lt;bool&gt; vis(adj.size(),false);
+    queue&lt;int&gt; q;
+    q.push(start); vis[start]=true;
+    while(!q.empty()){
+        int node=q.front(); q.pop();
+        cout&lt;&lt;node&lt;&lt;" ";
+        for(int nbr:adj[node])
+            if(!vis[nbr]){ vis[nbr]=true; q.push(nbr); }
+    }
+}
+// Finds SHORTEST PATH in unweighted graphs</pre><h3>DFS — Uses Recursion, O(V+E)</h3><pre>void dfs(int node, vector&lt;vector&lt;int&gt;&gt;& adj, vector&lt;bool&gt;& vis){
+    vis[node]=true; cout&lt;&lt;node&lt;&lt;" ";
+    for(int nbr:adj[node]) if(!vis[nbr]) dfs(nbr,adj,vis);
+}
+// Goes deep first. Good for cycle detection, topo sort.</pre><h3>BFS vs DFS</h3><pre>Feature        BFS              DFS
+Structure      Queue (FIFO)     Stack/Recursion
+Order          Level by level   Deep first
+Shortest path  Yes (unweighted) No
+Use case       Shortest path    Cycle detect, topo sort</pre>`,
+   quiz:[
+     {q:"An 'edge' in a graph represents:",opts:["A node's value","A connection between two vertices","Total node count","A graph's weight"],ans:1,exp:"Edges E are the connections between pairs of vertices V in G=(V,E)."},
+     {q:"Which representation uses O(V+E) space?",opts:["Adjacency Matrix","Adjacency List","2D Array","Hash Matrix"],ans:1,exp:"Adjacency List stores only existing edges — O(V+E). Matrix stores ALL possible — O(V²)."},
+     {q:"BFS uses which data structure?",opts:["Stack","Priority Queue","Queue","Linked List"],ans:2,exp:"BFS uses Queue (FIFO) — explores level by level."},
+     {q:"DFS explores by:",opts:["All neighbors before deeper","Going as deep as possible before backtracking","Shortest path order","Randomly"],ans:1,exp:"DFS dives deep down one path, backtracks when stuck, then tries other branches."},
+     {q:"Which finds shortest path in unweighted graphs?",opts:["DFS","BFS","Merge Sort","Binary Search"],ans:1,exp:"BFS level-by-level: first time it reaches a node = fewest edges = shortest path."},
+     {q:"A directed graph means:",opts:["No cycles","A→B ≠ B→A","Can't use matrices","All edges weighted"],ans:1,exp:"Directed: edge A→B does NOT imply B→A. Like Twitter follows."},
+     {q:"Time complexity of BFS and DFS:",opts:["O(V²)","O(V×E)","O(V+E)","O(log V)"],ans:2,exp:"Both visit every vertex once, traverse every edge once: O(V+E)."},
+     {q:"Why track 'visited' nodes?",opts:["Count nodes","Avoid infinite loops in cyclic graphs","Sort output","Measure weights"],ans:1,exp:"Without visited, BFS/DFS loops forever in cyclic graphs. Visited array prevents revisiting."}
+   ]}
+];
+
+// STATE
+let state={xp:0,currentChapter:0,chapterScores:{},unlockedChapters:[0],quizState:null,scheduleDone:{}};
+const PASS=75, XP_Q=10;
+function loadState(){try{const s=localStorage.getItem('sb_v5');if(s)Object.assign(state,JSON.parse(s));}catch(e){}}
+function saveState(){try{localStorage.setItem('sb_v5',JSON.stringify(state));}catch(e){}}
+loadState();
+
+// NAV
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById(v+'View').classList.add('active');
+  const labels={home:'🏠 Home',learn:'📚 Learn',quiz:'🧠 Quiz',schedule:'📅 Schedule'};
+  document.querySelectorAll('.nav-tab').forEach(el=>{if(el.textContent.trim()===labels[v])el.classList.add('active');});
+  if(v==='home') renderHome();
+  if(v==='learn') renderLearnGrid();
+  if(v==='quiz') renderQuizSelector();
+  if(v==='schedule') renderSchedule();
+}
+
+// SIDEBAR
+function renderSidebar(){
+  document.getElementById('chapterList').innerHTML=CHAPTERS.map(ch=>{
+    const ul=state.unlockedChapters.includes(ch.id);
+    const sc=state.chapterScores[ch.id];
+    const cur=ch.id===state.currentChapter;
+    let cls=ul?(cur?'active':''):'locked';
+    if(sc>=PASS) cls+=' completed';
+    const ic=sc>=PASS?'done-icon':(ul?'active-icon':'locked-icon');
+    const badge=sc!==undefined?`<span class="ch-score ${sc>=PASS?'pass':'fail'}">${sc}%</span>`:'';
+    return `<div class="chapter-item ${cls}" onclick="${ul?`setChapter(${ch.id})`:'showToast(\'Complete previous chapters first.\',\'error\')'}">
+      <div class="ch-icon ${ic}">${ul?(sc>=PASS?'✓':ch.icon):'🔒'}</div>
+      <div class="ch-info"><div class="ch-name">Ch.${ch.id+1} ${ch.title}</div><div class="ch-sub">${ch.tag}</div></div>${badge}
+    </div>`;
+  }).join('');
+  const done=Object.values(state.chapterScores).filter(s=>s>=PASS).length;
+  const pct=Math.round(done/CHAPTERS.length*100);
+  document.getElementById('overallPct').textContent=pct+'%';
+  document.getElementById('overallBar').style.width=pct+'%';
+  document.getElementById('xpBar').style.width=Math.min(100,Math.round(state.xp/(CHAPTERS.length*8*XP_Q)*100))+'%';
+  document.getElementById('xpLabel').textContent=state.xp+' XP';
+  document.getElementById('chapterBadge').textContent='Ch.'+(state.currentChapter+1);
+}
+
+function setChapter(id){state.currentChapter=id;saveState();renderSidebar();switchView('learn');}
+
+// HOME
+function renderHome(){
+  const done=Object.values(state.chapterScores).filter(s=>s>=PASS).length;
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat-box"><div class="stat-num">${done}/${CHAPTERS.length}</div><div class="stat-label">Chapters Passed</div></div>
+    <div class="stat-box"><div class="stat-num">${state.xp}</div><div class="stat-label">Total XP</div></div>
+    <div class="stat-box"><div class="stat-num">${state.unlockedChapters.length}</div><div class="stat-label">Unlocked</div></div>
+    <div class="stat-box"><div class="stat-num">${Math.round(done/CHAPTERS.length*100)}%</div><div class="stat-label">Complete</div></div>`;
+}
+
+// LEARN
+function renderLearnGrid(){
+  document.getElementById('learnGrid').innerHTML=CHAPTERS.map(ch=>{
+    const ul=state.unlockedChapters.includes(ch.id);
+    const sc=state.chapterScores[ch.id];
+    return `<div class="concept-card ${ul?'':'locked-card'}" onclick="${ul?`openLesson(${ch.id})`:'showToast(\'Score 75%+ to unlock next chapters.\',\'error\')'}">
+      <div class="card-icon">${ch.icon}${!ul?' 🔒':''}</div>
+      <div class="card-title">Ch.${ch.id+1} — ${ch.title}</div>
+      <div class="card-desc">${ch.desc}</div>
+      <div class="card-footer">
+        <span class="card-tag">${ch.tag}</span>
+        ${sc!==undefined?`<span class="ch-score ${sc>=PASS?'pass':'fail'}" style="margin:0">${sc}%</span>`:''}
+        ${!ul?'<span class="ch-score fail" style="margin:0">🔒 Locked</span>':''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let activeLesson=0;
+function openLesson(id){
+  activeLesson=id;
+  const ch=CHAPTERS[id];
+  document.getElementById('modalTitle').innerHTML=`${ch.icon} Chapter ${id+1}: ${ch.title}`;
+  document.getElementById('modalContent').innerHTML=ch.lesson;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModalBg(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function goToQuizFromLesson(){closeModal();state.currentChapter=activeLesson;saveState();renderSidebar();switchView('quiz');selectQuizChapter(activeLesson);}
+
+// QUIZ
+function renderQuizSelector(){
+  document.getElementById('quizTitle').textContent='🧠 Chapter Quizzes';
+  document.getElementById('quizMeta').textContent='Select a chapter to begin';
+  document.getElementById('quizProgressFill').style.width='0%';
+
+  const cards = CHAPTERS.map(ch=>{
+    const ul=state.unlockedChapters.includes(ch.id);
+    const sc=state.chapterScores[ch.id];
+    const passed=sc>=PASS;
+    let statusBadge='';
+    if(!ul) statusBadge=`<span class="qcard-badge locked">🔒 Locked</span>`;
+    else if(passed) statusBadge=`<span class="qcard-badge pass">✅ ${sc}% — Passed</span>`;
+    else if(sc!==undefined) statusBadge=`<span class="qcard-badge fail">❌ ${sc}% — Retake</span>`;
+    else statusBadge=`<span class="qcard-badge new">🆕 Not attempted</span>`;
+
+    return `<div class="qcard ${ul?'':'qcard-locked'}" onclick="${ul?`selectQuizChapter(${ch.id})`:'showToast(\'Complete previous chapters first.\',\'error\')'}">
+      <div class="qcard-icon">${ch.icon}</div>
+      <div class="qcard-body">
+        <div class="qcard-title">Ch.${ch.id+1} — ${ch.title}</div>
+        <div class="qcard-tag">${ch.tag} · ${ch.quiz.length} questions</div>
+      </div>
+      ${statusBadge}
+    </div>`;
+  }).join('');
+
+  document.getElementById('quizContent').innerHTML=`<div class="qcard-grid">${cards}</div>`;
+}
+
+function selectQuizChapter(id){
+  state.currentChapter=id; saveState(); renderSidebar();
+  const ch=CHAPTERS[id];
+  const sc=state.chapterScores[id];
+  document.getElementById('quizTitle').textContent=`${ch.icon} Ch.${id+1}: ${ch.title}`;
+  document.getElementById('quizMeta').textContent=`${ch.quiz.length} questions · Need 75% to pass`;
+  document.getElementById('quizProgressFill').style.width='0%';
+  document.getElementById('quizContent').innerHTML=`
+  <div class="question-card" style="max-width:560px;margin:16px auto;">
+    <div style="text-align:center;padding:10px 0 18px;">
+      <div style="font-size:48px;margin-bottom:12px">${ch.icon}</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;color:var(--text);margin-bottom:6px">Chapter ${id+1}: ${ch.title}</div>
+      <div style="font-size:0.83rem;color:var(--text2);margin-bottom:18px">${ch.desc}</div>
+      ${sc!==undefined?`<div class="feedback-box ${sc>=PASS?'correct':'wrong'}" style="margin-bottom:18px;text-align:left">
+        Previous best score: <strong>${sc}%</strong> — ${sc>=PASS?'✅ Passed! Retake to improve your score.':'❌ Need 75% to pass. Review the lesson and try again.'}
+      </div>`:''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+        <div style="background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:1.2rem;color:var(--accent)">${ch.quiz.length}</div>
+          <div style="font-size:0.72rem;color:var(--text3)">Questions</div>
+        </div>
+        <div style="background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center">
+          <div style="font-family:'Space Mono',monospace;font-size:1.2rem;color:var(--accent4)">75%</div>
+          <div style="font-size:0.72rem;color:var(--text3)">To Pass</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="renderQuizSelector()">← Back to Quizzes</button>
+      <button class="btn btn-secondary" onclick="openLesson(${id});switchView('learn')">📖 Read Lesson</button>
+      <button class="btn btn-primary" onclick="startQuiz(${id})" style="min-width:140px">${sc!==undefined?'🔄 Retake Quiz':'🚀 Start Quiz'}</button>
+    </div>
+  </div>`;
+}
+
+function startQuiz(id){
+  state.quizState={chapterId:id,questions:[...CHAPTERS[id].quiz].sort(()=>Math.random()-0.5),current:0,answers:[],answered:false};
+  document.getElementById('quizTitle').textContent=`Chapter ${id+1} Quiz`;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const qs=state.quizState, q=qs.questions[qs.current], total=qs.questions.length;
+  document.getElementById('quizProgressFill').style.width=(qs.current/total*100)+'%';
+  document.getElementById('quizMeta').textContent=`Question ${qs.current+1} of ${total}`;
+  document.getElementById('quizContent').innerHTML=`
+  <div class="question-card">
+    <div class="question-num">QUESTION ${qs.current+1} OF ${total}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options">${q.opts.map((o,i)=>`<div class="option" id="opt${i}" onclick="selectOption(${i})"><div class="option-letter">${'ABCD'[i]}</div><div>${o}</div></div>`).join('')}</div>
+    <div id="feedbackDiv"></div>
+  </div>
+  <div class="quiz-nav">
+    <button class="btn btn-secondary" onclick="renderQuizSelector()">Exit</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>
+  </div>`;
+  qs.answered=false;
+}
+
+function selectOption(idx){
+  const qs=state.quizState; if(qs.answered)return; qs.answered=true;
+  const q=qs.questions[qs.current], ok=q.ans===idx;
+  qs.answers.push({correct:ok,chosen:idx});
+  document.querySelectorAll('.option').forEach((el,i)=>{
+    el.classList.add('disabled');
+    if(i===q.ans) el.classList.add('correct');
+    if(i===idx&&!ok) el.classList.add('wrong');
+  });
+  if(ok) state.xp+=XP_Q;
+  document.getElementById('feedbackDiv').innerHTML=`<div class="feedback-box ${ok?'correct':'wrong'}">${ok?'✅ <strong>Correct!</strong>':'❌ <strong>Not quite.</strong> Correct: <strong>'+('ABCD'[q.ans])+'</strong>.'} ${q.exp}</div>`;
+  document.getElementById('nextBtn').disabled=false;
+  saveState(); renderSidebar();
+}
+
+function nextQuestion(){
+  const qs=state.quizState; qs.current++;
+  if(qs.current>=qs.questions.length) showResults(); else renderQuestion();
+}
+
+function showResults(){
+  const qs=state.quizState;
+  const correct=qs.answers.filter(a=>a.correct).length, total=qs.questions.length;
+  const score=Math.round(correct/total*100), passed=score>=PASS;
+  const ch=CHAPTERS[qs.chapterId], prev=state.chapterScores[qs.chapterId]||0;
+  if(score>prev){
+    state.chapterScores[qs.chapterId]=score;
+    if(passed&&qs.chapterId+1<CHAPTERS.length&&!state.unlockedChapters.includes(qs.chapterId+1)){
+      state.unlockedChapters.push(qs.chapterId+1);
+      showToast(`🎉 Chapter ${qs.chapterId+2} unlocked!`,'success');
+    }
+  }
+  saveState(); renderSidebar();
+  document.getElementById('quizProgressFill').style.width='100%';
+  document.getElementById('quizMeta').textContent='Complete!';
+  document.getElementById('quizContent').innerHTML=`
+  <div class="results-card">
+    <div class="results-score ${passed?'pass':'fail'}">${score}%</div>
+    <div class="results-label">${correct} of ${total} correct</div>
+    <div class="results-msg ${passed?'pass':'fail'}">
+      ${passed?`🎉 <strong>Passed Chapter ${qs.chapterId+1}!</strong><br>Great work on ${ch.title}.${qs.chapterId+1<CHAPTERS.length?' Chapter '+(qs.chapterId+2)+' is now unlocked!':' 🏆 All chapters complete!'}`
+              :`📚 <strong>Need 75% to advance.</strong><br>You scored ${score}%. Review the lesson, focus on missed questions, and retake!`}
+    </div>
+    <div class="results-actions">
+      <button class="btn btn-secondary" onclick="startQuiz(${qs.chapterId})">🔄 Retake</button>
+      <button class="btn btn-secondary" onclick="openLesson(${qs.chapterId});switchView('learn')">📖 Review Lesson</button>
+      ${passed&&qs.chapterId+1<CHAPTERS.length
+        ?`<button class="btn btn-primary" onclick="selectQuizChapter(${qs.chapterId+1})">Next Chapter →</button>`
+        :`<button class="btn btn-primary" onclick="renderQuizSelector()">← All Quizzes</button>`}
+    </div>
+  </div>`;
+}
+
+// SCHEDULE
+function renderSchedule(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const weeks=[
+    {label:'Week 1 — Foundations',tasks:[{day:0,type:'study',text:'Ch.1: Intro to DS'},{day:1,type:'study',text:'Ch.1: Big-O Practice'},{day:2,type:'quiz',text:'Ch.1 Quiz (75%+)'},{day:3,type:'study',text:'Ch.2: Arrays'},{day:4,type:'study',text:'Ch.2: Two-Pointer'},{day:5,type:'quiz',text:'Ch.2 Quiz (75%+)'},{day:6,type:'review',text:'Week 1 Review'}]},
+    {label:'Week 2 — Linear Structures',tasks:[{day:0,type:'study',text:'Ch.3: Linked Lists'},{day:1,type:'study',text:'Ch.3: LL Problems'},{day:2,type:'quiz',text:'Ch.3 Quiz (75%+)'},{day:3,type:'study',text:'Ch.4: Stacks'},{day:4,type:'study',text:'Ch.5: Queues'},{day:5,type:'quiz',text:'Ch.4+5 Quizzes'},{day:6,type:'review',text:'Midpoint Review'}]},
+    {label:'Week 3 — Non-Linear Structures',tasks:[{day:0,type:'study',text:'Ch.6: Trees & BST'},{day:1,type:'study',text:'Ch.6: Traversals'},{day:2,type:'quiz',text:'Ch.6 Quiz (75%+)'},{day:3,type:'study',text:'Ch.7: Hash Tables'},{day:4,type:'study',text:'Ch.7: Collisions'},{day:5,type:'quiz',text:'Ch.7 Quiz (75%+)'},{day:6,type:'review',text:'Week 3 Review'}]},
+    {label:'Week 4 — Algorithms & Mastery',tasks:[{day:0,type:'study',text:'Ch.8: Sorting'},{day:1,type:'study',text:'Ch.8: Complexity'},{day:2,type:'quiz',text:'Ch.8 Quiz (75%+)'},{day:3,type:'study',text:'Ch.9: Graphs BFS/DFS'},{day:4,type:'quiz',text:'Ch.9 Quiz (75%+)'},{day:5,type:'review',text:'Full Curriculum Review'},{day:6,type:'review',text:'🏆 Final Practice'}]}
+  ];
+  document.getElementById('scheduleContainer').innerHTML=weeks.map((w,wi)=>`
+    <div style="margin-bottom:16px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.84rem;color:var(--accent);margin-bottom:7px">${w.label}</div>
+      <div class="schedule-grid">${days.map((d,di)=>{const t=w.tasks.find(x=>x.day===di),k=`w${wi}d${di}`,done=state.scheduleDone[k];return`<div class="day-col"><div class="day-label">${d}</div>${t?`<div class="day-task task-${t.type} ${done?'task-done':''}" onclick="toggleTask('${k}')">${t.text}</div>`:''}</div>`;}).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('studyTips').innerHTML=[
+    {icon:'⏰',title:'Spaced Repetition',text:'Study a topic, wait a day, review again. Dramatically improves retention.'},
+    {icon:'✍️',title:'Write Code By Hand',text:'Implementing structures manually forces understanding you cannot get by reading.'},
+    {icon:'🧩',title:'Teach It Back',text:'Explain a concept out loud. If you cannot teach it, you do not fully know it.'},
+    {icon:'🐛',title:'Debug to Learn',text:'When code breaks, debugging teaches more than code that works first try.'},
+    {icon:'📊',title:'Draw Diagrams',text:'Sketch linked lists and trees on paper. Visualising pointers is key.'},
+    {icon:'🎯',title:'75% is the Floor',text:'Aim for 90%+. Passing means advancing; mastery means it feels automatic.'}
+  ].map(t=>`<div class="tip-card"><div class="tip-icon">${t.icon}</div><div class="tip-title">${t.title}</div><div class="tip-text">${t.text}</div></div>`).join('');
+}
+
+function toggleTask(k){state.scheduleDone[k]=!state.scheduleDone[k];saveState();renderSchedule();}
+
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function confirmReset(){
+  if(confirm('Reset ALL progress? This cannot be undone.')){
+    localStorage.removeItem('sb_v5');
+    state={xp:0,currentChapter:0,chapterScores:{},unlockedChapters:[0],quizState:null,scheduleDone:{}};
+    renderSidebar(); renderHome(); renderLearnGrid();
+    showToast('Progress reset.','info');
+  }
+}
+
+// INIT
+renderSidebar();
+renderHome();
+</script>
+</body>
+</html>
